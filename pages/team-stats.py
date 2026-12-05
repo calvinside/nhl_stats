@@ -141,14 +141,14 @@ league_average_goalAgainst = statistics.mean(standings_table["goalAgainst"])
 league_average_goalDifferential = statistics.mean(standings_table["goalDifferential"])
 
 #team stats
-team_games_played = selected_team["gamesPlayed"]
-team_wins = selected_team["wins"]
-team_losses = selected_team["losses"]
-team_winPctg = selected_team["winPctg"]
-team_points = selected_team["points"]
-team_goalFor = selected_team["goalFor"]
-team_goalAgainst = selected_team["goalAgainst"]
-team_goalDifferential = selected_team["goalDifferential"]
+team_games_played = selected_team["gamesPlayed"].iloc[0]
+team_wins = selected_team["wins"].iloc[0]
+team_losses = selected_team["losses"].iloc[0]
+team_winPctg = selected_team["winPctg"].iloc[0]
+team_points = selected_team["points"].iloc[0]
+team_goalFor = selected_team["goalFor"].iloc[0]
+team_goalAgainst = selected_team["goalAgainst"].iloc[0]
+team_goalDifferential = selected_team["goalDifferential"].iloc[0]
 
 #calculating the delta
 gamesPlayed_delta = (int(team_games_played) - int(league_average_gamesPlayed))
@@ -197,8 +197,8 @@ last_5_game_results = pd.DataFrame(
     }
     )
 
-upcoming = upcoming_5_schedule.reset_index(drop=True).style.hide_index()
-last = last_5_game_results.reset_index(drop=True).style.hide_index()
+upcoming = upcoming_5_schedule.reset_index(drop=True)
+last = last_5_game_results.reset_index(drop=True)
 
 streak = selected_team["streakCode"].iloc[0]
 count = selected_team["streakCount"].iloc[0]
@@ -212,14 +212,11 @@ with st.container(border=True):
         with st.container():
             st.metric("Streak", f"{streak}{count}")
     with col3:
-         with st.container():
-            st.metric("League Position", selected_team["leagueSequence"]) 
+        st.metric("League Position", int(selected_team["leagueSequence"].iloc[0]))
     with col4:
-         with st.container():
-            st.metric("Conference Position", selected_team["conferenceSequence"])
+        st.metric("Conference Position", int(selected_team["conferenceSequence"].iloc[0]))
     with col5:
-         with st.container():
-            st.metric("Division Position", selected_team["divisionSequence"])  
+        st.metric("Division Position", int(selected_team["divisionSequence"].iloc[0])) 
 
 
 #first 2 columns, next 5 games, last 5 games
