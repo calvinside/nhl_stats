@@ -12,29 +12,37 @@ from dateutil.tz import *
 
 st.set_page_config(layout="wide")
 
-st.markdown(
-    """
+st.markdown("""
     <style>
-        /* Keep columns side-by-side and centered on all screen sizes */
-        [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"] {
-            flex-wrap: nowrap !important;
-            align-items: center;
+    [data-testid="stMetric"],
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricLabel"] > div,
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricDelta"],
+    [data-testid="stSubheader"],
+    [data-testid="stSubheader"] h3 {
+        width: fit-content !important;
+        margin: 0 auto !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+    /* Keep the 6 score columns side-by-side on mobile */
+    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"] {
+        flex-wrap: nowrap !important;
+        align-items: center;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stColumn"],
+    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="column"] {
+        min-width: 0 !important;
+        text-align: center;
+    }
+    @media (max-width: 640px) {
+        [data-testid="stVerticalBlockBorderWrapper"] h3 {
+            font-size: 0.9rem !important;
         }
-        [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stColumn"],
-        [data-testid="stVerticalBlockBorderWrapper"] [data-testid="column"] {
-            min-width: 0 !important;
-            text-align: center;
-        }
-        /* Scale team names down slightly on phones so they fit neatly */
-        @media (max-width: 640px) {
-            [data-testid="stVerticalBlockBorderWrapper"] h3 {
-                font-size: 0.95rem !important;
-            }
-        }
+    }
     </style>
-    """,
-    unsafe_allow_html=True,
-)
+""", unsafe_allow_html=True)
 
 
 date_select = st.date_input("Select a date", datetime.now())
