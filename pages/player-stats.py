@@ -13,7 +13,26 @@ import io
 
 st.set_page_config(layout="wide")
 
+st.markdown("""
+    <style>
+    [data-testid="stMetric"] {
+        width: fit-content;
+        margin: auto;
+    }
+    [data-testid="stMetric"] > div {
+        width: fit-content;
+        margin: auto;
+    }
+    [data-testid="stMetric"] label {
+        width: fit-content;
+        margin: auto;
+    }
+    </style>
+    """, unsafe_allow_html=True) 
+
 #get team start
+
+st.markdown("Select a Player")
 
 col1, col2, col3, col4= st.columns([0.30, 0.30,0.30,0.10])
 with col1:
@@ -108,11 +127,6 @@ with col4:
 
 #get player start
 
-
-
-
-
-
 #player_id = player_table.query(str('sweaterNumber') == player)['id']
 player_id = final_table[final_table['default']== player]['id'].item()
     
@@ -147,67 +161,91 @@ with st.container(border=True):
 
 
 #for i in range(len(roster_data_forwards)):
-        with st.container(border=True):
+        with st.container():
             st.subheader("2024/2025 Stats")
             col1, col2, col3, col4, col5, col6, col7, col8 = st.columns(8)
             with col1:
-                st.metric("Games Played", player["featuredStats"]["regularSeason"]["subSeason"]["gamesPlayed"])
+                with st.container(border=True):
+                    st.metric("Games Played", player["featuredStats"]["regularSeason"]["subSeason"]["gamesPlayed"])
             with col2:
-                st.metric("Goals", player["featuredStats"]["regularSeason"]["subSeason"]["goals"])
+                with st.container(border=True):
+                    st.metric("Goals", player["featuredStats"]["regularSeason"]["subSeason"]["goals"])
             with col3:
-                st.metric("Assists", player["featuredStats"]["regularSeason"]["subSeason"]["assists"])
+                with st.container(border=True):
+                    st.metric("Assists", player["featuredStats"]["regularSeason"]["subSeason"]["assists"])
             with col4:
-                st.metric("Points", player["featuredStats"]["regularSeason"]["subSeason"]["points"])
+                with st.container(border=True):
+                    st.metric("Points", player["featuredStats"]["regularSeason"]["subSeason"]["points"])
             with col5:
-                st.metric("Plus Minus", player["featuredStats"]["regularSeason"]["subSeason"]["plusMinus"])
+                with st.container(border=True):
+                    st.metric("Plus Minus", player["featuredStats"]["regularSeason"]["subSeason"]["plusMinus"])
             with col6:
-                st.metric("GW Goals", player["featuredStats"]["regularSeason"]["subSeason"]["gameWinningGoals"])
+                with st.container(border=True):
+                    st.metric("GW Goals", player["featuredStats"]["regularSeason"]["subSeason"]["gameWinningGoals"])
             with col7:
-                st.metric("PP Goals", player["featuredStats"]["regularSeason"]["subSeason"]["powerPlayGoals"])
+                with st.container(border=True):
+                    st.metric("PP Goals", player["featuredStats"]["regularSeason"]["subSeason"]["powerPlayGoals"])
             with col8:
-                st.metric("SH Goals", player["featuredStats"]["regularSeason"]["subSeason"]["shorthandedGoals"])
+                with st.container(border=True):
+                    st.metric("SH Goals", player["featuredStats"]["regularSeason"]["subSeason"]["shorthandedGoals"])
            
-        with st.container(border=True):
+        with st.container():
             st.subheader("Career Regular Seasons Stats")
             col1, col2, col3, col4, col5, col6, col7, col8 = st.columns(8)
             with col1:
-                st.metric("Games Played", player["featuredStats"]["regularSeason"]["career"]["gamesPlayed"])
+                with st.container(border=True):
+                    st.metric("Games Played", player["featuredStats"]["regularSeason"]["career"]["gamesPlayed"])
             with col2:
-                st.metric("Goals", player["featuredStats"]["regularSeason"]["career"]["goals"])
+                with st.container(border=True):
+                    st.metric("Goals", player["featuredStats"]["regularSeason"]["career"]["goals"])
             with col3:
-                st.metric("Assists", player["featuredStats"]["regularSeason"]["career"]["assists"])
+                with st.container(border=True):
+                    st.metric("Assists", player["featuredStats"]["regularSeason"]["career"]["assists"])
             with col4:
-                st.metric("Points", player["featuredStats"]["regularSeason"]["career"]["points"])
+                with st.container(border=True):
+                    st.metric("Points", player["featuredStats"]["regularSeason"]["career"]["points"])
             with col5:
-                st.metric("Plus Minus", player["featuredStats"]["regularSeason"]["career"]["plusMinus"])
+                with st.container(border=True):
+                    st.metric("Plus Minus", player["featuredStats"]["regularSeason"]["career"]["plusMinus"])
             with col6:
-                st.metric("GW Goals", player["featuredStats"]["regularSeason"]["career"]["gameWinningGoals"])
+                with st.container(border=True):
+                    st.metric("GW Goals", player["featuredStats"]["regularSeason"]["career"]["gameWinningGoals"])
             with col7:
-                st.metric("PP Goals", player["featuredStats"]["regularSeason"]["career"]["powerPlayGoals"])
+                with st.container(border=True):
+                    st.metric("PP Goals", player["featuredStats"]["regularSeason"]["career"]["powerPlayGoals"])
             with col8:
-                st.metric("SH Goals", player["featuredStats"]["regularSeason"]["career"]["shorthandedGoals"])
+                with st.container(border=True):
+                    st.metric("SH Goals", player["featuredStats"]["regularSeason"]["career"]["shorthandedGoals"])
 
                 
-if "playoffs" in player["careerTotals"]:
-    with st.container(border=True):
-        st.subheader("Carrers Playoff Stats")
-        col1, col2, col3, col4, col5, col6, col7, col8 = st.columns(8)
-        with col1:
-            st.metric("Games Played", player["careerTotals"]["playoffs"]["gamesPlayed"])
-        with col2:
-            st.metric("Goals", player["careerTotals"]["playoffs"]["goals"])
-        with col3:
-            st.metric("Assists", player["careerTotals"]["playoffs"]["assists"])
-        with col4:
-            st.metric("Points", player["careerTotals"]["playoffs"]["points"])
-        with col5:
-            st.metric("Plus Minus", player["careerTotals"]["playoffs"]["plusMinus"])
-        with col6:
-            st.metric("GW Goals", player["careerTotals"]["playoffs"]["gameWinningGoals"])
-        with col7:
-            st.metric("PP Goals", player["careerTotals"]["playoffs"]["powerPlayGoals"])
-        with col8:
-            st.metric("SH Goals", player["careerTotals"]["playoffs"]["shorthandedGoals"])
+        if "playoffs" in player["careerTotals"]:
+            with st.container():
+                st.subheader("Career Playoff Stats")
+                col1, col2, col3, col4, col5, col6, col7, col8 = st.columns(8)
+                with col1:
+                    with st.container(border=True):
+                            st.metric("Games Played", player["careerTotals"]["playoffs"]["gamesPlayed"])
+                with col2:
+                    with st.container(border=True):
+                            st.metric("Goals", player["careerTotals"]["playoffs"]["goals"])
+                with col3:
+                    with st.container(border=True):
+                            st.metric("Assists", player["careerTotals"]["playoffs"]["assists"])
+                with col4:
+                    with st.container(border=True):
+                            st.metric("Points", player["careerTotals"]["playoffs"]["points"])
+                with col5:
+                    with st.container(border=True):
+                            st.metric("Plus Minus", player["careerTotals"]["playoffs"]["plusMinus"])
+                with col6:
+                    with st.container(border=True):
+                            st.metric("GW Goals", player["careerTotals"]["playoffs"]["gameWinningGoals"])
+                with col7:
+                    with st.container(border=True):
+                            st.metric("PP Goals", player["careerTotals"]["playoffs"]["powerPlayGoals"])
+                with col8:
+                    with st.container(border=True):
+                            st.metric("SH Goals", player["careerTotals"]["playoffs"]["shorthandedGoals"])
 
 #for i in range(len(seasons)):
 #    nhl_seasons = seasons[seasons[i]["leagueAbbrev"] == "NHL"]

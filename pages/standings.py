@@ -1,14 +1,11 @@
-# -*- coding: utf-8 -*-
+    
 import requests
 import json
-import numpy
 import pandas as pd
 import streamlit as st
-from matplotlib import pyplot as plt
-import numpy as np
-import io
-#from datetime import datetime, timedelta
 
+# Assuming selected_team is already defined and loaded
+# selected_team = pd.DataFrame(...)
 
 st.set_page_config(layout="wide")
 
@@ -31,22 +28,24 @@ standings_table = pd.DataFrame(
 pic =  standings_table["teamLogo"]
 team_name = standings_table["teamName.default"]
 
+# Create tabs and select the first one by default
+tabs = st.tabs(["League Standings", "Conference Standings", "Division Standings"])
+selected_tab = tabs[0]  # Select the first tab
 
-left, middle, right = st.columns(3)
-if left.button("League Standings", use_container_width=True):
+with selected_tab:
     league = pd.DataFrame(
-    {
-    "Logo": pic,
-    "Team": team_name,
-    "GP": standings_table["gamesPlayed"],
-    "W": standings_table["wins"],
-    "L": standings_table["losses"],
-    "OTL": standings_table["otLosses"],
-    "PTS": standings_table["points"],
-    "GF": standings_table["goalFor"],
-    "GA": standings_table["goalAgainst"],
-    "Diff": standings_table["goalDifferential"]
-    }
+        {
+            "Logo": pic,
+            "Team": team_name,
+            "GP": standings_table["gamesPlayed"],
+            "W": standings_table["wins"],
+            "L": standings_table["losses"],
+            "OTL": standings_table["otLosses"],
+            "PTS": standings_table["points"],
+            "GF": standings_table["goalFor"],
+            "GA": standings_table["goalAgainst"],
+            "Diff": standings_table["goalDifferential"]
+        }
     )
     with st.container(border=True):
         st.header("League Standings")
@@ -68,25 +67,22 @@ if left.button("League Standings", use_container_width=True):
             use_container_width=True,
             height=1200, 
             hide_index=True
+            )
 
-        )
-
-
-
-if middle.button("Conference Standings", use_container_width=True):
+with tabs[1]:
     conference_east = pd.DataFrame(
-    {
-    "Logo": pic,
-    "Team": team_name,
-    "GP": standings_table["gamesPlayed"],
-    "W": standings_table["wins"],
-    "L": standings_table["losses"],
-    "OTL": standings_table["otLosses"],
-    "PTS": standings_table["points"],
-    "GF": standings_table["goalFor"],
-    "GA": standings_table["goalAgainst"],
-    "Diff": standings_table["goalDifferential"]
-    }
+        {
+            "Logo": pic,
+            "Team": team_name,
+            "GP": standings_table["gamesPlayed"],
+            "W": standings_table["wins"],
+            "L": standings_table["losses"],
+            "OTL": standings_table["otLosses"],
+            "PTS": standings_table["points"],
+            "GF": standings_table["goalFor"],
+            "GA": standings_table["goalAgainst"],
+            "Diff": standings_table["goalDifferential"]
+        }
     )
     with st.container(border=True):
         st.header("Eastern Conference")
@@ -109,26 +105,25 @@ if middle.button("Conference Standings", use_container_width=True):
             use_container_width=True,
             height=600, 
             hide_index=True
-
-        )
+            )
     conference_west = pd.DataFrame(
-    {
-    "Logo": pic,
-    "Team": team_name,
-    "GP": standings_table["gamesPlayed"],
-    "W": standings_table["wins"],
-    "L": standings_table["losses"],
-    "OTL": standings_table["otLosses"],
-    "PTS": standings_table["points"],
-    "GF": standings_table["goalFor"],
-    "GA": standings_table["goalAgainst"],
-    "Diff": standings_table["goalDifferential"]
-    }
+        {
+            "Logo": pic,
+            "Team": team_name,
+            "GP": standings_table["gamesPlayed"],
+            "W": standings_table["wins"],
+            "L": standings_table["losses"],
+            "OTL": standings_table["otLosses"],
+            "PTS": standings_table["points"],
+            "GF": standings_table["goalFor"],
+            "GA": standings_table["goalAgainst"],
+            "Diff": standings_table["goalDifferential"]
+        }
     )
     with st.container(border=True):
         st.header("Western Conference")
         st.dataframe(
-                conference_east.loc[standings_table['conferenceName'] == "Western"],
+            conference_west.loc[standings_table['conferenceName'] == "Western"],
             column_config={
                 "Logo": st.column_config.ImageColumn(
                     "Logo", help="Streamlit app preview screenshots"
@@ -142,31 +137,29 @@ if middle.button("Conference Standings", use_container_width=True):
                 "GA": {"alignment": "center"},
                 "Diff": {"alignment": "center"}
             },
+        
             use_container_width=True,
             height=600, 
             hide_index=True
+            )
 
-        )
-
-
-
-if right.button("Division Standings", use_container_width=True):
+with tabs[2]:
     division_atlantic = pd.DataFrame(
-    {
-    "Logo": pic,
-    "Team": team_name,
-    "GP": standings_table["gamesPlayed"],
-    "W": standings_table["wins"],
-    "L": standings_table["losses"],
-    "OTL": standings_table["otLosses"],
-    "PTS": standings_table["points"],
-    "GF": standings_table["goalFor"],
-    "GA": standings_table["goalAgainst"],
-    "Diff": standings_table["goalDifferential"]
-    }
+        {
+            "Logo": pic,
+            "Team": team_name,
+            "GP": standings_table["gamesPlayed"],
+            "W": standings_table["wins"],
+            "L": standings_table["losses"],
+            "OTL": standings_table["otLosses"],
+            "PTS": standings_table["points"],
+            "GF": standings_table["goalFor"],
+            "GA": standings_table["goalAgainst"],
+            "Diff": standings_table["goalDifferential"]
+        }
     )
     with st.container(border=True):
-        st.header("Atlantic Division")
+        st.header("Atlanttic Division")
         st.dataframe(
             division_atlantic.loc[standings_table['divisionName'] == "Atlantic"],
             column_config={
@@ -181,31 +174,30 @@ if right.button("Division Standings", use_container_width=True):
                 "GF": {"alignment": "center"},
                 "GA": {"alignment": "center"},
                 "Diff": {"alignment": "center"}
-
-            },
+                },
+        
             use_container_width=True,
             height=325, 
             hide_index=True
-
-        )
+            )
     division_metropolitan = pd.DataFrame(
-    {
-    "Logo": pic,
-    "Team": team_name,
-    "GP": standings_table["gamesPlayed"],
-    "W": standings_table["wins"],
-    "L": standings_table["losses"],
-    "OTL": standings_table["otLosses"],
-    "PTS": standings_table["points"],
-    "GF": standings_table["goalFor"],
-    "GA": standings_table["goalAgainst"],
-    "Diff": standings_table["goalDifferential"]
-    }
+        {
+            "Logo": pic,
+            "Team": team_name,
+            "GP": standings_table["gamesPlayed"],
+            "W": standings_table["wins"],
+            "L": standings_table["losses"],
+            "OTL": standings_table["otLosses"],
+            "PTS": standings_table["points"],
+            "GF": standings_table["goalFor"],
+            "GA": standings_table["goalAgainst"],
+            "Diff": standings_table["goalDifferential"]
+        }
     )
     with st.container(border=True):
         st.header("Metro Division")
         st.dataframe(
-            division_atlantic.loc[standings_table['divisionName'] == "Metropolitan"],
+            division_metropolitan.loc[standings_table['divisionName'] == "Metropolitan"],
             column_config={
                 "Logo": st.column_config.ImageColumn(
                     "Logo", help="Streamlit app preview screenshots"
@@ -223,26 +215,25 @@ if right.button("Division Standings", use_container_width=True):
             use_container_width=True,
             height=325, 
             hide_index=True
-
-        )
+            )
     division_central = pd.DataFrame(
-    {
-    "Logo": pic,
-    "Team": team_name,
-    "GP": standings_table["gamesPlayed"],
-    "W": standings_table["wins"],
-    "L": standings_table["losses"],
-    "OTL": standings_table["otLosses"],
-    "PTS": standings_table["points"],
-    "GF": standings_table["goalFor"],
-    "GA": standings_table["goalAgainst"],
-    "Diff": standings_table["goalDifferential"]
-    }
+        {
+            "Logo": pic,
+            "Team": team_name,
+            "GP": standings_table["gamesPlayed"],
+            "W": standings_table["wins"],
+            "L": standings_table["losses"],
+            "OTL": standings_table["otLosses"],
+            "PTS": standings_table["points"],
+            "GF": standings_table["goalFor"],
+            "GA": standings_table["goalAgainst"],
+            "Diff": standings_table["goalDifferential"]
+        }
     )
     with st.container(border=True):
         st.header("Central Division")
         st.dataframe(
-            division_atlantic.loc[standings_table['divisionName'] == "Central"],
+            division_central.loc[standings_table['divisionName'] == "Central"],
             column_config={
                 "Logo": st.column_config.ImageColumn(
                     "Logo", help="Streamlit app preview screenshots"
@@ -260,26 +251,25 @@ if right.button("Division Standings", use_container_width=True):
             use_container_width=True,
             height=325, 
             hide_index=True
-
-        )
+            )
     division_pacific = pd.DataFrame(
-    {
-    "Logo": pic,
-    "Team": team_name,
-    "GP": standings_table["gamesPlayed"],
-    "W": standings_table["wins"],
-    "L": standings_table["losses"],
-    "OTL": standings_table["otLosses"],
-    "PTS": standings_table["points"],
-    "GF": standings_table["goalFor"],
-    "GA": standings_table["goalAgainst"],
-    "Diff": standings_table["goalDifferential"]
-    }
+        {
+            "Logo": pic,
+            "Team": team_name,
+            "GP": standings_table["gamesPlayed"],
+            "W": standings_table["wins"],
+            "L": standings_table["losses"],
+            "OTL": standings_table["otLosses"],
+            "PTS": standings_table["points"],
+            "GF": standings_table["goalFor"],
+            "GA": standings_table["goalAgainst"],
+            "Diff": standings_table["goalDifferential"]
+        }
     )
     with st.container(border=True):
         st.header("Pacific Division")
         st.dataframe(
-            division_atlantic.loc[standings_table['divisionName'] == "Pacific"],
+            division_pacific.loc[standings_table['divisionName'] == "Pacific"],
             column_config={
                 "Logo": st.column_config.ImageColumn(
                     "Logo", help="Streamlit app preview screenshots"
@@ -297,38 +287,4 @@ if right.button("Division Standings", use_container_width=True):
             use_container_width=True,
             height=325, 
             hide_index=True
-
-        )
-#roster_data_forwards = raw_table
-
-#for i in range(len(roster_data_forwards)):
-#        with st.container(border=True):
-#            col1, col2 = st.columns([0.09,0.91])
-#            with col1:
-#                st.empty()
-#                st.image(roster_data_forwards[i]["headshot"], caption="", use_column_width="always")
-#            with col2:
-#                st.subheader(roster_data_forwards[i]["firstName"]["default"] + " " + (roster_data_forwards[i]["lastName"]["default"]))
-#                col1, col2, col3, col4, col5, col6 = st.columns(6)
-#                with col1:
-#                    st.markdown("**Position**")
-#                    st.markdown(roster_data_forwards[i]["positionCode"])
-#                with col2:
-#                    st.markdown("**Shoots**")
-#                    st.markdown(roster_data_forwards[i]["shootsCatches"])
-#
-#                with col3:
-#                    st.markdown("**Height (cm)**")
-#                    st.markdown(roster_data_forwards[i]["heightInCentimeters"])
-#                with col4:
-#                    st.markdown("**Weight (kg)**")
-#                    st.markdown(roster_data_forwards[i]["weightInKilograms"])
-#                    
-#                with col5:
-#                    st.markdown("**Birthda**y")
-#                    st.markdown(roster_data_forwards[i]["birthDate"])  
-#                with col6:
-#                    st.markdown("**Country**")
-#                    st.markdown(roster_data_forwards[i]["birthCountry"])
-
-                
+            )

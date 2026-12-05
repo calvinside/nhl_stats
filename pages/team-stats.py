@@ -11,11 +11,34 @@ import numpy as np
 import io
 import statistics
 import matplotlib.pyplot as plt
+from datetime import datetime, time, timedelta
+from dateutil import parser
+from dateutil.tz import *
+
 
 #from datetime import datetime, timedelta
 
 
 st.set_page_config(layout="wide")
+
+st.markdown("""
+    <style>
+    [data-testid="stMetric"] {
+        width: fit-content;
+        margin: auto;
+    }
+    [data-testid="stMetric"] > div {
+        width: fit-content;
+        margin: auto;
+    }
+    [data-testid="stMetric"] label {
+        width: fit-content;
+        margin: auto;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+st.markdown("Select your Team")
 
 col1, col2 = st.columns([0.90,0.10])
 with col1:
@@ -62,6 +85,28 @@ team_logo = "https://assets.nhle.com/logos/nhl/svg/"+team+"_dark.svg"
 with col2:
     st.image(team_logo, caption="", use_column_width="always")
 
+#get schedule & results
+get_schedule_url = "https://api-web.nhle.com/v1/club-schedule-season/" + team + "/now"
+
+headers = {
+    "accept": "*/*",
+}
+
+api_response = requests.get(get_schedule_url, headers=headers)
+
+schedule = api_response.json()
+
+schedule_formattted = pd.json_normalize(schedule["games"])
+
+schedule_table = pd.DataFrame(
+    schedule_formattted
+)
+
+today = datetime.now()
+
+today_formatted = today.strftime('%Y-%m-%d')
+
+#get stats
 get_standings_url = "https://api-web.nhle.com/v1/standings/now"
 
 headers = {
@@ -77,6 +122,8 @@ standings_formattted = pd.json_normalize(standings["standings"])
 standings_table = pd.DataFrame(
     standings_formattted
 )
+
+#standings formatted
 
 pic =  standings_table["teamLogo"]
 team_name = standings_table["teamName.default"]
@@ -114,26 +161,144 @@ goalAgainst_delta = (int(team_goalAgainst) - int(league_average_goalAgainst))
 goalDifferential_delta = (int(team_goalDifferential) - int(league_average_goalDifferential))
 
 
+
+#netxt 5 games and last 5 games formatting
+next_5_games = schedule_table.loc[schedule_table['gameDate'] > today_formatted]
+last_5_games = schedule_table.loc[schedule_table['gameDate'] < today_formatted].sort_index(ascending=False)
+
+next_5_games_data = next_5_games[:5]
+last_5_games_data = last_5_games[:5]
+
+next_5_games_data["startTimeUTC"] = pd.to_datetime(next_5_games_data["startTimeUTC"]).dt.strftime('%Y-%m-%d')
+date = pd.to_datetime(next_5_games_data["startTimeUTC"])
+utc = date.dt.tz_localize('UTC')
+start_time = pd.to_datetime(utc).dt.strftime('%Y-%m-%d %H:%M:%S%z')
+
+offset = next_5_games_data["venueUTCOffset"].str.replace(r'[^1-9]', '', regex=True).astype(int)
+puck = utc - pd.to_timedelta(offset, unit='h')
+puck_drup = puck.dt.strftime('%H:%M')
+
+upcoming_5_schedule = pd.DataFrame(
+    {
+    "Home Team": next_5_games_data["homeTeam.logo"],
+    "Road Team": next_5_games_data["awayTeam.logo"],
+    "Venue": next_5_games_data["venue.default"],
+    "Time": next_5_games_data["startTimeUTC"],
+    "Puck Drop": puck_drup
+    }
+    )
+last_5_game_results = pd.DataFrame(
+    {
+    "Home Team": last_5_games_data["homeTeam.logo"],
+    "HG": last_5_games_data["homeTeam.score"].round(0).astype(int),
+    "RG": last_5_games_data["awayTeam.score"].round(0).astype(int),
+    "Road Team": last_5_games_data["awayTeam.logo"],
+
+    }
+    )
+
+upcoming = upcoming_5_schedule.reset_index(drop=True).style.hide_index()
+last = last_5_game_results.reset_index(drop=True).style.hide_index()
+
+streak = selected_team["streakCode"].iloc[0]
+count = selected_team["streakCount"].iloc[0]
+
+
+with st.container(border=True):
+    col1, col2, col3, col4, col5 = st.columns([0.10,0.225,0.225,0.225, 0.225], vertical_alignment="center")
+    with col1:
+            st.image(team_logo, caption="", use_column_width="always")  
+    with col2:
+        with st.container():
+            st.metric("Streak", f"{streak}{count}")
+    with col3:
+         with st.container():
+            st.metric("League Position", selected_team["leagueSequence"]) 
+    with col4:
+         with st.container():
+            st.metric("Conference Position", selected_team["conferenceSequence"])
+    with col5:
+         with st.container():
+            st.metric("Division Position", selected_team["divisionSequence"])  
+
+
+#first 2 columns, next 5 games, last 5 games
+
+col1, col2 = st.columns([0.50,0.50], vertical_alignment="center" )
+with col1:
+        with st.container(border=True):
+            st.subheader("Upcomming Schedule")
+            st.dataframe(
+                upcoming ,
+                column_config={
+                "Home Team": st.column_config.ImageColumn(
+                    "Home", help="Streamlit app preview screenshots"
+                ),
+                "Road Team": st.column_config.ImageColumn(
+                    "Road", help="Streamlit app preview screenshots"
+                ), 
+                "Time": st.column_config.DateColumn(
+                "Date",
+                format="YYYY-MM-DD",  # Formats to 2026-01-06
+                ),
+                "Time": {"alignment": "center"}, 
+                "Puck Drop": {"alignment": "center"}, 
+            },
+            use_container_width=True,
+            hide_index=True
+            )
+
+with col2:
+        with st.container(border=True):
+            st.subheader("Last 5 Games Results")
+            st.dataframe(
+                last ,
+                column_config={
+                "Home Team": st.column_config.ImageColumn(
+                    "Home", help="Streamlit app preview screenshots"
+                ),
+                "Road Team": st.column_config.ImageColumn(
+                    "Road", help="Streamlit app preview screenshots"
+                ),
+                "HG": {"alignment": "center"}, 
+                "RG": {"alignment": "center"}, 
+                "Time": st.column_config.DateColumn(
+                "Time",
+                format="YYYY-MM-DD",  # Formats to 2026-01-06
+                )
+            },
+            use_container_width=True,
+            hide_index=True
+            )
+
  
 with st.container(border=True):
             st.subheader("Season Stats")
             col1, col2, col3, col4, col5, col6, col7, col8 = st.columns(8)
             with col1:
-                st.metric("Games Played", selected_team["gamesPlayed"], delta=gamesPlayed_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Games Played", selected_team["gamesPlayed"], delta=gamesPlayed_delta, delta_color="normal")
             with col2:
-                st.metric("Wins", selected_team["wins"], delta=wins_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Wins", selected_team["wins"], delta=wins_delta, delta_color="normal")
             with col3:
-                st.metric("Losses", selected_team["losses"], delta=losses_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Losses", selected_team["losses"], delta=losses_delta, delta_color="normal")
             with col4:
-                st.metric("Win %", round((selected_team["winPctg"] * 100), 2), delta=winPctg_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Win %", round((selected_team["winPctg"] * 100), 2), delta=winPctg_delta, delta_color="normal")
             with col5:
-                st.metric("Points", selected_team["points"], delta=points_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Points", selected_team["points"], delta=points_delta, delta_color="normal")
             with col6:
-                st.metric("Goals For", selected_team["goalFor"], delta=goalFor_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals For", selected_team["goalFor"], delta=goalFor_delta, delta_color="normal")
             with col7:
-                st.metric("Goals Against", selected_team["goalAgainst"], delta=goalAgainst_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals Against", selected_team["goalAgainst"], delta=goalAgainst_delta, delta_color="normal")
             with col8:
-                st.metric("Goals Diff", selected_team["goalDifferential"], delta=goalDifferential_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals Diff", selected_team["goalDifferential"], delta=goalDifferential_delta, delta_color="normal")
 
 
 
@@ -177,21 +342,29 @@ with st.container(border=True):
             st.subheader("Home Stats")
             col1, col2, col3, col4, col5, col6, col7, col8 = st.columns(8)
             with col1:
-                st.metric("Games Played", selected_team["homeGamesPlayed"], delta=home_gamesPlayed_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Games Played", selected_team["homeGamesPlayed"], delta=home_gamesPlayed_delta, delta_color="normal")
             with col2:
-                st.metric("Wins", selected_team["homeWins"], delta=home_wins_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Wins", selected_team["homeWins"], delta=home_wins_delta, delta_color="normal")
             with col3:
-                st.metric("Losses", selected_team["homeLosses"], delta=home_losses_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Losses", selected_team["homeLosses"], delta=home_losses_delta, delta_color="normal")
             with col4:
-                st.metric("Win %", round((home_win_percentage), 2), delta=home_winPctg_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Win %", round((home_win_percentage), 2), delta=home_winPctg_delta, delta_color="normal")
             with col5:
-                st.metric("Points", selected_team["homePoints"], delta=home_points_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Points", selected_team["homePoints"], delta=home_points_delta, delta_color="normal")
             with col6:
-                st.metric("Goals For", selected_team["homeGoalsFor"], delta=home_goalFor_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals For", selected_team["homeGoalsFor"], delta=home_goalFor_delta, delta_color="normal")
             with col7:
-                st.metric("Goals Against", selected_team["homeGoalsAgainst"], delta=home_goalAgainst_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals Against", selected_team["homeGoalsAgainst"], delta=home_goalAgainst_delta, delta_color="normal")
             with col8:
-                st.metric("Goals Diff", selected_team["homeGoalDifferential"], delta=home_goalDifferential_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals Diff", selected_team["homeGoalDifferential"], delta=home_goalDifferential_delta, delta_color="normal")
 
 
 
@@ -235,21 +408,29 @@ with st.container(border=True):
             st.subheader("Road Stats")
             col1, col2, col3, col4, col5, col6, col7, col8 = st.columns(8)
             with col1:
-                st.metric("Games Played", selected_team["roadGamesPlayed"], delta=road_gamesPlayed_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Games Played", selected_team["roadGamesPlayed"], delta=road_gamesPlayed_delta, delta_color="normal")
             with col2:
-                st.metric("Wins", selected_team["roadWins"], delta=road_wins_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Wins", selected_team["roadWins"], delta=road_wins_delta, delta_color="normal")
             with col3:
-                st.metric("Losses", selected_team["roadLosses"], delta=road_losses_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Losses", selected_team["roadLosses"], delta=road_losses_delta, delta_color="normal")
             with col4:
-                st.metric("Win %", round((road_win_percentage), 2), delta=road_winPctg_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Win %", round((road_win_percentage), 2), delta=road_winPctg_delta, delta_color="normal")
             with col5:
-                st.metric("Points", selected_team["roadPoints"], delta=road_points_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Points", selected_team["roadPoints"], delta=road_points_delta, delta_color="normal")
             with col6:
-                st.metric("Goals For", selected_team["roadGoalsFor"], delta=road_goalFor_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals For", selected_team["roadGoalsFor"], delta=road_goalFor_delta, delta_color="normal")
             with col7:
-                st.metric("Goals Against", selected_team["roadGoalsAgainst"], delta=road_goalAgainst_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals Against", selected_team["roadGoalsAgainst"], delta=road_goalAgainst_delta, delta_color="normal")
             with col8:
-                st.metric("Goals Diff", selected_team["roadGoalDifferential"], delta=road_goalDifferential_delta, delta_color="normal")
+                with st.container(border=True):
+                    st.metric("Goals Diff", selected_team["roadGoalDifferential"], delta=road_goalDifferential_delta, delta_color="normal")
 
 
 col1, col2, col3, col4= st.columns(4)
@@ -286,10 +467,10 @@ with col2:
 with col3:
     with st.container(border=True):   
                 # Sample data
-                pie = {'Category': ['Home', 'Road'], 'Values': [home_team_games_played, road_team_games_played]}
+                pie = {'Category': ['Home', 'Road'], 'Values': [home_team_losses, road_team_losses]}
                 df = pd.DataFrame(pie)
 
-                st.subheader("Games Home vs Road")
+                st.subheader("Losses Home vs Road")
 
                 # Plotting the pie chart
                 fig, ax = plt.subplots()
@@ -301,10 +482,10 @@ with col3:
 with col4:
     with st.container(border=True):   
                 # Sample data
-                pie = {'Category': ['Home', 'Road'], 'Values': [home_team_games_played, road_team_games_played]}
+                pie = {'Category': ['Home', 'Road'], 'Values': [home_team_points, road_team_points]}
                 df = pd.DataFrame(pie)
 
-                st.subheader("Games Home vs Road")
+                st.subheader("Points Home vs Road")
 
                 # Plotting the pie chart
                 fig, ax = plt.subplots()
