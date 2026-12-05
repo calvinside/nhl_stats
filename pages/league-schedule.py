@@ -18,31 +18,35 @@ st.markdown("""
     [data-testid="stMetricLabel"],
     [data-testid="stMetricLabel"] > div,
     [data-testid="stMetricValue"],
-    [data-testid="stMetricDelta"],
-    [data-testid="stSubheader"],
-    [data-testid="stSubheader"] h3 {
+    [data-testid="stMetricDelta"] {
         width: fit-content !important;
         margin: 0 auto !important;
         justify-content: center !important;
         text-align: center !important;
     }
-    /* Keep the 6 score columns side-by-side on mobile */
-    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"] {
-        flex-wrap: nowrap !important;
-        align-items: center;
+
+    /* Centers st.subheader and st.markdown text across all Streamlit versions */
+    [data-testid="stSubheader"],
+    [data-testid="stSubheader"] h3,
+    [data-testid="stHeading"],
+    [data-testid="stHeadingWithActionElements"],
+    [data-testid="stHeading"] h3,
+    [data-testid="stMarkdownContainer"] h3,
+    [data-testid="stMarkdownContainer"] p {
+        width: 100% !important;
+        text-align: center !important;
+        justify-content: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
     }
-    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stColumn"],
-    [data-testid="stVerticalBlockBorderWrapper"] [data-testid="column"] {
-        min-width: 0 !important;
-        text-align: center;
-    }
-    @media (max-width: 640px) {
-        [data-testid="stVerticalBlockBorderWrapper"] h3 {
-            font-size: 0.9rem !important;
-        }
+
+    /* Hides the hover chain-link icon so it doesn't push centered text off-balance */
+    [data-testid="stHeaderActionElements"] {
+        display: none !important;
     }
     </style>
 """, unsafe_allow_html=True)
+
 
 
 date_select = st.date_input("Select a date", datetime.now())
