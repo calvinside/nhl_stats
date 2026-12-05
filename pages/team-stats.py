@@ -314,13 +314,13 @@ league_average_home_goalDifferential = statistics.mean(standings_table["homeGoal
 league_home_win_percentage = round(league_average_home_wins / league_average_home_gamesPlayed * 100)
 
 #team home record
-home_team_games_played = selected_team["homeGamesPlayed"]
-home_team_wins = selected_team["homeWins"]
-home_team_losses = selected_team["homeLosses"]
-home_team_points = selected_team["homePoints"]
-home_team_goalFor = selected_team["homeGoalsFor"]
-home_team_goalAgainst = selected_team["homeGoalsAgainst"]
-home_team_goalDifferential = selected_team["homeGoalDifferential"]
+home_team_games_played = int(selected_team["homeGamesPlayed"].iloc[0])
+home_team_wins = int(selected_team["homeWins"].iloc[0])
+home_team_losses = int(selected_team["homeLosses"].iloc[0])
+home_team_points = int(selected_team["homePoints"].iloc[0])
+home_team_goalFor = int(selected_team["homeGoalsFor"].iloc[0])
+home_team_goalAgainst = int(selected_team["homeGoalsAgainst"].iloc[0])
+home_team_goalDifferential = int(selected_team["homeGoalDifferential"].iloc[0])
 
 #calculating team home win percentage
 home_win_percentage = round(home_team_wins / home_team_games_played * 100)
@@ -380,13 +380,13 @@ league_average_road_goalDifferential = statistics.mean(standings_table["roadGoal
 league_road_win_percentage = round(league_average_road_wins / league_average_road_gamesPlayed * 100)
 
 #team road record
-road_team_games_played = selected_team["roadGamesPlayed"]
-road_team_wins = selected_team["roadWins"]
-road_team_losses = selected_team["roadLosses"]
-road_team_points = selected_team["roadPoints"]
-road_team_goalFor = selected_team["roadGoalsFor"]
-road_team_goalAgainst = selected_team["roadGoalsAgainst"]
-road_team_goalDifferential = selected_team["roadGoalDifferential"]
+road_team_games_played = int(selected_team["roadGamesPlayed"].iloc[0])
+road_team_wins = int(selected_team["roadWins"].iloc[0])
+road_team_losses = int(selected_team["roadLosses"].iloc[0])
+road_team_points = int(selected_team["roadPoints"].iloc[0])
+road_team_goalFor = int(selected_team["roadGoalsFor"].iloc[0])
+road_team_goalAgainst = int(selected_team["roadGoalsAgainst"].iloc[0])
+road_team_goalDifferential = int(selected_team["roadGoalDifferential"].iloc[0])
 
 #calculating team road win percentage
 road_win_percentage = round(road_team_wins / road_team_games_played * 100)
