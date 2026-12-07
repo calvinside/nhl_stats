@@ -2,7 +2,7 @@
 
 An interactive web dashboard built with **Python** and **Streamlit** that pulls live roster and player performance statistics from the official NHL REST API (`https://nhle.com`).
 
-🔗 **[View Live Interactive Dashboard](YOUR_STREAMLIT_APP_URL_HERE)** *(Replace with your Streamlit Community Cloud URL once deployed)*
+🔗 **[View Live Interactive Dashboard](https://nhl-stats.streamlit.app/)** *(Replace with your Streamlit Community Cloud URL once deployed)*
 
 ---
 
