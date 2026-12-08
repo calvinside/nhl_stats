@@ -48,7 +48,7 @@ total_nhl_goals = int(league_stats["goalFor"].sum())
 total_games_played = int(league_stats["gamesPlayed"].sum())
 total_ot_wins = int(league_stats["otLosses"].sum())
 total_shoutout_wins = int(league_stats["shootoutWins"].sum())
-
+per_game_average = total_nhl_goals / total_games_played *2
 
 
 
@@ -60,6 +60,15 @@ with st.container():
             with col2:
                 with st.container(border=True):
                     st.metric("Total NHL Goals", total_nhl_goals)
+
+with st.container():
+            col1, col2, = st.columns(2)
+            with col1:
+                with st.container(border=True):
+                    st.metric("Goals Per Game", f"{per_game_average:.2f}")
+            with col2:
+                with st.container(border=True):
+                    st.metric("Total Shootout Wins", per_game_average)
 
 with st.container():
             col1, col2, = st.columns(2)
